@@ -3,6 +3,7 @@ package co.istad.productapisimpledemo.service.impl;
 
 import co.istad.productapisimpledemo.dto.auth.RegisterRequest;
 import co.istad.productapisimpledemo.dto.auth.RegisterResponse;
+import co.istad.productapisimpledemo.dto.auth.UserUpdateRequest;
 import co.istad.productapisimpledemo.dto.user.UserResponse;
 import co.istad.productapisimpledemo.entity.Profile;
 import co.istad.productapisimpledemo.entity.User;
@@ -151,4 +152,46 @@ public class AuthServiceImpl implements AuthService {
     // TODO:
     // update the user profile
     // only the profile owner able to update their profile
+    // DAte: 17 July 2026
+    public UserResponse updateUser(String keyCloakId, UserUpdateRequest request){
+        // 1. update the spring side first
+        var oldUser = userRepository.findByKeycloakId(keyCloakId)
+                .orElseThrow(() -> new NoSuchElementException("User with id " + keyCloakId + " not found"));
+        var oldProfile = oldUser.getProfile();
+        if(request.firstName() != null)
+            oldProfile.setFirstName(request.firstName());
+        if(request.lastName() != null)
+            oldProfile.setLastName(request.lastName());
+        if(request.gender() != null)
+            oldProfile.setGender(request.gender());
+        if(request.bio() != null)
+            oldProfile.setBio(request.bio());
+
+        // update the new data into spring database
+        var updatedUser = userRepository.save(oldUser);
+
+        // 2. update the keycloak side
+        try{
+            var useResource = keycloak
+                    .realm(realm).users().get(keyCloakId);
+
+            // to change / update kc user information
+            var userReq = useResource.toRepresentation();
+            if (request.firstName() != null)
+                userReq.setFirstName(request.firstName());
+            if(request.lastName() != null)
+                userReq.setLastName(request.lastName());
+
+            // gender, bio
+            Map<String, List<String>> attributes = (userReq.getAttributes() != null ?
+                        new HashMap<>(userReq.getAttributes()) : new HashMap<>()
+                    );
+//            if(request.gender() != null)
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("Error saving user in keycloak", e);
+            throw new RuntimeException("Error saving user in keycloak");
+        }
+        return null;
+    }
 }

@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,6 +28,16 @@ public class TestController {
         return userService.getUserByKeycloakId(keycloakId);
 
     }
+
+    // DAte : 17 July 2026
+    @PutMapping("/profile")
+    public UserResponse updateProfile(@AuthenticationPrincipal Jwt jwt){
+        String keyCloakId = (String) jwt.getSubject();
+        // calling to service
+        return null;
+    }
+
+
     // only customer user can access this !
     //@PreAuthorize("hasRole('ROLE_CUSTOMER')")
     @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_CUSTOMER')")
